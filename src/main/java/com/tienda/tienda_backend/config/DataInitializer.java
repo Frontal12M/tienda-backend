@@ -18,9 +18,13 @@ public class DataInitializer {
     ) {
         return args -> {
 
-            if (userRepository.findByUsername("adminbcrypt").isEmpty()) {
+            User admin = userRepository
+                    .findByUsername("adminbcrypt")
+                    .orElse(null);
 
-                User admin = User.builder()
+            if (admin == null) {
+
+                admin = User.builder()
                         .name("Administrador BCrypt")
                         .username("adminbcrypt")
                         .email("admin@tienda.com")
@@ -31,12 +35,24 @@ public class DataInitializer {
 
                 userRepository.save(admin);
 
-                System.out.println("=================================+=====");
+                System.out.println("==============================");
                 System.out.println("Usuario administrador creado");
-                System.out.println("Usuario: adminbcrypt");
-                System.out.println("======================================");
+                System.out.println("==============================");
+
             } else {
-                System.out.println("Usuario administrador ya existe");
+
+                admin.setPassword(
+                        passwordEncoder.encode("123456")
+                );
+
+                admin.setRole(Role.ADMIN);
+                admin.setActive(true);
+
+                userRepository.save(admin);
+
+                System.out.println("==============================");
+                System.out.println("Contraseña admin actualizada");
+                System.out.println("==============================");
             }
         };
     }
