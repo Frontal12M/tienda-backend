@@ -6,6 +6,8 @@ import com.tienda.tienda_backend.model.User;
 import com.tienda.tienda_backend.repository.UserRepository;
 import com.tienda.tienda_backend.security.JwtService;
 import com.tienda.tienda_backend.service.AuthService;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,10 +15,16 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthServiceImpl(UserRepository userRepository, JwtService jwtService) {
+    public AuthServiceImpl(
+            UserRepository userRepository,
+            JwtService jwtService,
+            PasswordEncoder passwordEncoder
+    ) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -30,14 +38,20 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("La contraseña es obligatoria");
         }
 
-        User user = userRepository.findByUsername(authRequest.getUsername())
-                .orElseThrow(() -> new RuntimeException("Usuario o contraseña incorrectos"));
+        User user = userRepository
+                .findByUsername(authRequest.getUsername())
+                .orElseThrow(() ->
+                        new RuntimeException("Usuario o contraseña incorrectos")
+                );
 
-        if (!user.getActive()) {
+        if (!Boolean.TRUE.equals(user.getActive())) {
             throw new RuntimeException("El usuario está inactivo");
         }
 
-        if (!user.getPassword().equals(authRequest.getPassword())) {
+        if (!passwordEncoder.matches(
+                authRequest.getPassword(),
+                user.getPassword()
+        )) {
             throw new RuntimeException("Usuario o contraseña incorrectos");
         }
 
