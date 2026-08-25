@@ -31,7 +31,7 @@ public class DataInitializer {
 
                 userRepository.save(admin);
 
-                System.out.println("======================================");
+                System.out.println("=================================+=====");
                 System.out.println("Usuario administrador creado");
                 System.out.println("Usuario: adminbcrypt");
                 System.out.println("======================================");
